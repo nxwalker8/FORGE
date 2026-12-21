@@ -52,6 +52,7 @@ const webPackagePath = path.join(web, "package.json");
 const webPackage = JSON.parse(read(webPackagePath));
 webPackage.dependencies["@neon/neon-js"] = "0.10.3";
 webPackage.dependencies["@vercel/sandbox"] = "5.4.1";
+webPackage.dependencies["@neondatabase/serverless"] = "1.2.2";
 write(webPackagePath, JSON.stringify(webPackage, null, 2));
 
 const layoutPath = path.join(web, "src/routes/root-layout.tsx");
