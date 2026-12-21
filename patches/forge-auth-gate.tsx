@@ -48,7 +48,7 @@ async function provisionPrivateWorkspace() {
   };
   setRegisteredBackends([backend]);
   setActiveSelection({ backendId: backend.id, orgId: null });
-  setPlanCode(typeof payload.planCode === "string" ? payload.planCode : "free");
+  return payload;
 }
 
 export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
@@ -73,12 +73,14 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
     if (result.error) throw new Error(result.error.message || "Session verification failed.");
     if (!result.data?.user || !result.data?.session) {
       clearForgeBackends();
+      setPlanCode("free");
       setState("signed-out");
       return;
     }
     setEmail(result.data.user.email ?? "");
     setState("provisioning");
-    await provisionPrivateWorkspace();
+    const workspace = await provisionPrivateWorkspace();
+    setPlanCode(typeof workspace.planCode === "string" ? workspace.planCode : "free");
     setState("signed-in");
   }, []);
 
