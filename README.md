@@ -54,3 +54,22 @@ A release is not production-ready until:
 - https://github.com/OpenHands/software-agent-sdk
 - https://github.com/OpenHands/automation
 - https://github.com/OpenHands/openhands-mobile
+
+
+## FORGE branding overlay
+
+The upstream projects are kept as pinned Git submodules to preserve source history and upstream attribution. FORGE's first-party identity is applied at build time by:
+
+```bash
+node scripts/apply-forge-branding.mjs
+```
+
+The overlay updates the browser title, web manifest, favicon, native app display name, URL scheme, mobile bundle identifiers, permission descriptions, and generated FORGE app icons. It does not remove upstream license or copyright notices. The CI workflow runs this overlay before web and mobile checks.
+
+For Vercel, set the project root directory to `upstream/agent-canvas`, enable source files outside the root directory, and use this build command:
+
+```bash
+node ../../scripts/apply-forge-branding.mjs && npm run build
+```
+
+The Vercel GitHub App must have access to this repository. The Agent Server and Automation Server remain separate persistent services; deploying the browser bundle alone does not deploy agent execution.
