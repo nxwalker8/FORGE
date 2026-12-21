@@ -31,6 +31,9 @@ jobs:
           cache-dependency-path: upstream/agent-canvas/package-lock.json
       - name: Apply FORGE branding
         run: node scripts/apply-forge-branding.mjs
+      - name: Refresh lockfile for FORGE auth overlay
+        working-directory: upstream/agent-canvas
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install dependencies
         working-directory: upstream/agent-canvas
         run: npm ci
@@ -64,6 +67,42 @@ jobs:
       - name: Type-check
         working-directory: apps/mobile-upstream
         run: npm run typecheck
+
+
+  android-apk:
+    name: FORGE Android installable APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile-upstream/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Apply FORGE branding
+        run: node scripts/apply-forge-branding.mjs
+      - name: Install mobile dependencies
+        working-directory: apps/mobile-upstream
+        run: npm ci
+      - name: Generate native Android project
+        working-directory: apps/mobile-upstream
+        run: npx expo prebuild --platform android --no-install
+      - name: Build installable debug APK
+        working-directory: apps/mobile-upstream/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORGE-Android-debug-APK
+          path: apps/mobile-upstream/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   agent-sdk:
     name: Agent SDK tests
