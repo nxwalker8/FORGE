@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   web:
-    name: Agent Canvas web checks
+    name: FORGE web checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: upstream/agent-canvas/package-lock.json
+      - name: Apply FORGE branding
+        run: node scripts/apply-forge-branding.mjs
       - name: Install dependencies
         working-directory: upstream/agent-canvas
         run: npm ci
@@ -41,7 +43,7 @@ jobs:
         run: npm run build
 
   mobile:
-    name: Mobile type-check
+    name: FORGE mobile type-check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +54,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: apps/mobile-upstream/package-lock.json
+      - name: Apply FORGE branding
+        run: node scripts/apply-forge-branding.mjs
       - name: Install dependencies
         working-directory: apps/mobile-upstream
         run: npm ci
