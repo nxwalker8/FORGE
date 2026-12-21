@@ -85,7 +85,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Apply FORGE branding
         run: node scripts/apply-forge-branding.mjs
       - name: Install mobile dependencies
