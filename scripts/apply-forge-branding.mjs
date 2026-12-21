@@ -44,7 +44,7 @@ write(path.join(web, "src/routes/api-agent.ts"), agentRouteSource);
 const routesConfigPath = path.join(web, "src/routes.ts");
 let routesConfig = read(routesConfigPath);
 if (!routesConfig.includes('route("api/agent", "routes/api-agent.ts")')) {
-  routesConfig = routesConfig.replace("export default [", 'export default [\\n  route("api/agent", "routes/api-agent.ts"),');
+  routesConfig = routesConfig.replace("export default [", 'export default [\n  route("api/agent", "routes/api-agent.ts"),');
 }
 write(routesConfigPath, routesConfig);
 
