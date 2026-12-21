@@ -38,9 +38,20 @@ for (const [relative, pairs] of [
 const authGateSource = read(path.join(root, "patches/forge-auth-gate.tsx"));
 write(path.join(web, "src/components/forge/forge-auth-gate.tsx"), authGateSource);
 
+const agentRouteSource = read(path.join(root, "server/forge-agent-route.ts"));
+write(path.join(web, "src/routes/api-agent.ts"), agentRouteSource);
+
+const routesConfigPath = path.join(web, "src/routes.ts");
+let routesConfig = read(routesConfigPath);
+if (!routesConfig.includes('route("api/agent", "routes/api-agent.ts")')) {
+  routesConfig = routesConfig.replace("export default [", 'export default [\\n  route("api/agent", "routes/api-agent.ts"),');
+}
+write(routesConfigPath, routesConfig);
+
 const webPackagePath = path.join(web, "package.json");
 const webPackage = JSON.parse(read(webPackagePath));
 webPackage.dependencies["@neon/neon-js"] = "0.10.3";
+webPackage.dependencies["@vercel/sandbox"] = "5.4.1";
 write(webPackagePath, JSON.stringify(webPackage, null, 2));
 
 const layoutPath = path.join(web, "src/routes/root-layout.tsx");
