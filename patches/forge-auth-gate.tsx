@@ -48,11 +48,13 @@ async function provisionPrivateWorkspace() {
   };
   setRegisteredBackends([backend]);
   setActiveSelection({ backendId: backend.id, orgId: null });
+  setPlanCode(typeof payload.planCode === "string" ? payload.planCode : "free");
 }
 
 export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState<AuthState>("loading");
   const [email, setEmail] = React.useState("");
+  const [planCode, setPlanCode] = React.useState("free");
   const [name, setName] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [otp, setOtp] = React.useState("");
@@ -264,6 +266,7 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
     return (
       <>
         <div className="fixed right-4 top-3 z-[100] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-[#dce8dd] bg-white/95 px-3 py-2 text-xs text-[#355b42] shadow-sm backdrop-blur">
+          <span className="rounded-full bg-[#edf7ed] px-2 py-1 font-semibold capitalize text-[#245b31]">{planCode} plan</span>
           <span className="max-w-[180px] truncate">{email}</span>
           <button type="button" disabled={submitting} onClick={signOut} className="font-semibold text-[#14532d] hover:underline">Sign out</button>
         </div>
