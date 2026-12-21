@@ -34,4 +34,44 @@ for (const [relative, pairs] of [
   write(file, content);
 }
 
-console.log("FORGE identity applied; upstream licenses and attribution are preserved.");
+
+const authGateSource = read(path.join(root, "patches/forge-auth-gate.tsx"));
+write(path.join(web, "src/components/forge/forge-auth-gate.tsx"), authGateSource);
+
+const webPackagePath = path.join(web, "package.json");
+const webPackage = JSON.parse(read(webPackagePath));
+webPackage.dependencies["@neon/neon-js"] = "0.10.3";
+write(webPackagePath, JSON.stringify(webPackage, null, 2));
+
+const layoutPath = path.join(web, "src/routes/root-layout.tsx");
+let layoutSource = read(layoutPath);
+if (!layoutSource.includes('import { ForgeAuthGate } from "#/components/forge/forge-auth-gate";')) {
+  layoutSource = layoutSource.replace(
+    'import React from "react";',
+    'import React from "react";\nimport { ForgeAuthGate } from "#/components/forge/forge-auth-gate";'
+  );
+}
+const oldMainApp = `export default function MainApp() {
+  return (
+    <CloudOrganizationBoundary>
+      <MainAppContent />
+    </CloudOrganizationBoundary>
+  );
+}`;
+const newMainApp = `export default function MainApp() {
+  return (
+    <ForgeAuthGate>
+      <CloudOrganizationBoundary>
+        <MainAppContent />
+      </CloudOrganizationBoundary>
+    </ForgeAuthGate>
+  );
+}`;
+if (layoutSource.includes(oldMainApp)) {
+  layoutSource = layoutSource.replace(oldMainApp, newMainApp);
+} else if (!layoutSource.includes("<ForgeAuthGate>")) {
+  throw new Error("Could not safely attach the FORGE sign-in gate to the Agent Canvas root layout");
+}
+write(layoutPath, layoutSource);
+
+console.log("FORGE identity and sign-in gate applied; upstream licenses and attribution are preserved.");
