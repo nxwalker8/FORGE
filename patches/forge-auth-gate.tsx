@@ -1,7 +1,6 @@
 import React from "react";
 import { createAuthClient } from "@neon/neon-js/auth";
 import {
-  getRegisteredBackends,
   setActiveSelection,
   setRegisteredBackends,
 } from "#/api/backend-registry/active-store";
@@ -20,9 +19,8 @@ type AuthState =
   | "unavailable";
 
 function clearForgeBackends() {
-  const remaining = getRegisteredBackends().filter((backend) => backend.id !== "forge-agent");
-  setRegisteredBackends(remaining);
-  if (remaining.length === 0) setActiveSelection(null);
+  setRegisteredBackends([]);
+  setActiveSelection(null);
 }
 
 async function provisionPrivateWorkspace() {
@@ -48,8 +46,7 @@ async function provisionPrivateWorkspace() {
     apiKey: payload.sessionApiKey,
     kind: "local",
   };
-  const otherBackends = getRegisteredBackends().filter((item) => item.id !== "forge-agent");
-  setRegisteredBackends([...otherBackends, backend]);
+  setRegisteredBackends([backend]);
   setActiveSelection({ backendId: backend.id, orgId: null });
 }
 
@@ -139,10 +136,11 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
     setSubmitting(true);
     setError("");
     try {
-      await authClient.signIn.social({
+      const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: window.location.origin,
       });
+      if (result.error) throw new Error(result.error.message || "Google sign-in failed.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Google sign-in could not be started.");
       setSubmitting(false);
