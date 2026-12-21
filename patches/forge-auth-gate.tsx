@@ -55,6 +55,8 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = React.useState("");
   const [name, setName] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [otp, setOtp] = React.useState("");
+  const [verificationPending, setVerificationPending] = React.useState(false);
   const [mode, setMode] = React.useState<"sign-in" | "sign-up">("sign-in");
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
@@ -111,7 +113,8 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
           callbackURL: window.location.origin,
         });
         if (result.error) throw new Error(result.error.message || "Account creation failed.");
-        setNotice("Check your inbox and follow the verification link. You can return here after verifying your email.");
+        setVerificationPending(true);
+        setNotice("A one-time verification code was sent to your email. Enter it below to activate your account.");
       } else {
         const result = await authClient.signIn.email({
           email: email.trim(),
@@ -126,6 +129,47 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Authentication failed. Please try again.");
       setState((current) => current === "provisioning" ? "workspace-error" : current);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const verifyEmailOtp = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!authClient) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const result = await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
+      if (result.error) throw new Error(result.error.message || "Email verification failed.");
+      setVerificationPending(false);
+      setOtp("");
+      setNotice("Email verified. Preparing your private FORGE workspace…");
+      await checkSession();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "That verification code could not be accepted.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resendVerificationCode = async () => {
+    if (!authClient || !email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: "email-verification",
+      });
+      if (result.error) throw new Error(result.error.message || "Could not send a verification code.");
+      setVerificationPending(true);
+      setNotice("A new verification code has been sent to your email.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send a verification code.");
     } finally {
       setSubmitting(false);
     }
@@ -239,6 +283,17 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
           <button type="button" onClick={() => { setMode("sign-in"); setError(""); setNotice(""); }} className={mode === "sign-in" ? "rounded-lg bg-white px-3 py-2 text-[#14532d] shadow-sm" : "rounded-lg px-3 py-2 text-[#66806d]"}>Sign in</button>
           <button type="button" onClick={() => { setMode("sign-up"); setError(""); setNotice(""); }} className={mode === "sign-up" ? "rounded-lg bg-white px-3 py-2 text-[#14532d] shadow-sm" : "rounded-lg px-3 py-2 text-[#66806d]"}>Create account</button>
         </div>
+        {verificationPending ? (
+          <form onSubmit={verifyEmailOtp} className="mt-5 space-y-3">
+            <p className="rounded-xl bg-[#edf7ed] p-3 text-sm text-[#245b31]">Enter the verification code sent to {email}.</p>
+            <label className="block text-sm font-medium text-[#355b42]">
+              Verification code
+              <input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={otp} onChange={(event) => setOtp(event.target.value)} className="mt-1 w-full rounded-xl border border-[#dce8dd] px-4 py-3 text-center text-lg tracking-[0.3em] outline-none focus:border-[#4d8b5f]" />
+            </label>
+            <button type="submit" disabled={submitting} className="w-full rounded-xl bg-[#14532d] px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-60">{submitting ? "Verifying…" : "Verify email"}</button>
+            <button type="button" disabled={submitting} onClick={resendVerificationCode} className="w-full rounded-xl border border-[#dce8dd] px-5 py-3 text-sm font-semibold text-[#14532d]">Resend code</button>
+          </form>
+        ) : (
         <form onSubmit={submitEmailAuth} className="mt-5 space-y-3">
           {mode === "sign-up" ? (
             <label className="block text-sm font-medium text-[#355b42]">
@@ -257,7 +312,11 @@ export function ForgeAuthGate({ children }: { children: React.ReactNode }) {
           <button type="submit" disabled={submitting} className="w-full rounded-xl bg-[#14532d] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#166534] disabled:cursor-wait disabled:opacity-60">
             {submitting ? "Please wait…" : mode === "sign-up" ? "Create FORGE account" : "Sign in to FORGE"}
           </button>
+          {mode === "sign-in" ? (
+            <button type="button" disabled={submitting} onClick={resendVerificationCode} className="w-full text-xs font-semibold text-[#55705e] hover:underline">Resend email verification code</button>
+          ) : null}
         </form>
+        )}
         {googleEnabled ? (
           <>
             <div className="my-5 flex items-center gap-3 text-xs text-[#91a095]"><span className="h-px flex-1 bg-[#e5ece6]" /><span>OR</span><span className="h-px flex-1 bg-[#e5ece6]" /></div>
