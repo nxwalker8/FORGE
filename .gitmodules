@@ -1,0 +1,12 @@
+[submodule "upstream/agent-canvas"]
+	path = upstream/agent-canvas
+	url = https://github.com/OpenHands/OpenHands.git
+[submodule "upstream/software-agent-sdk"]
+	path = upstream/software-agent-sdk
+	url = https://github.com/OpenHands/software-agent-sdk.git
+[submodule "upstream/automation"]
+	path = upstream/automation
+	url = https://github.com/OpenHands/automation.git
+[submodule "apps/mobile-upstream"]
+	path = apps/mobile-upstream
+	url = https://github.com/OpenHands/openhands-mobile.git
