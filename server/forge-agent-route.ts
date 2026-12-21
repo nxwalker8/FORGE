@@ -216,7 +216,7 @@ export async function action({ request }: { request: Request }) {
     return json({ error: "Private compute is not enabled for this deployment yet." }, 503);
   }
 
-  let user: { id: string; email?: string } | null;
+  let user: { id: string; email?: string; name?: string; activeOrganizationId?: string } | null;
   try {
     user = await getAuthenticatedUser(request);
   } catch {
