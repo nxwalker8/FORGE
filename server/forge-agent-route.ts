@@ -70,7 +70,8 @@ async function ensureAgentServer(sandbox: Sandbox): Promise<void> {
 
 export async function loader({ request }: { request: Request }) {
   const cronSecret = process.env.FORGE_CRON_SECRET;
-  const authorization = request.headers.get("authorization") ?? "";
+  const querySecret = new URL(request.url).searchParams.get("refresh") ?? "";
+  const authorization = request.headers.get("authorization") ?? (querySecret ? "Bearer " + querySecret : "");
   if (cronSecret && safeEqual(authorization, "Bearer " + cronSecret)) {
     if (!process.env.VERCEL_OIDC_TOKEN) {
       return json({ error: "Vercel Sandbox credentials are unavailable in this deployment." }, 503);
