@@ -16,4 +16,22 @@ const mp=path.join(web,"public/site.webmanifest");const manifest=JSON.parse(read
 write(path.join(web,"public/favicon.svg"),mark);write(path.join(web,"src/assets/branding/openhands-logo.svg"),logo);png(path.join(web,"public/forge-icon.png"));
 const ap=path.join(mobile,"app.json");const app=JSON.parse(read(ap));app.expo.name="FORGE";app.expo.slug="forge-mobile";app.expo.scheme="forge";app.expo.icon="./assets/forge-icon.png";app.expo.splash.image="./assets/forge-icon.png";app.expo.ios.bundleIdentifier="app.forge.mobile";app.expo.android.package="app.forge.mobile";app.expo.android.adaptiveIcon.foregroundImage="./assets/forge-icon.png";app.expo.ios.infoPlist.NSCameraUsageDescription="FORGE uses the camera to scan a pairing QR code from your Agent Server.";app.expo.ios.infoPlist.NSPhotoLibraryUsageDescription="FORGE can read a pairing QR code from a photo you choose.";app.expo.ios.infoPlist.NSLocalNetworkUsageDescription="FORGE uses your local network to connect to an Agent Server you control.";app.expo.plugins=app.expo.plugins.map(p=>Array.isArray(p)&&p[0]==="expo-camera"?["expo-camera",{cameraPermission:"FORGE uses the camera to scan a pairing QR code from your Agent Server."}]:Array.isArray(p)&&p[0]==="expo-image-picker"?["expo-image-picker",{cameraPermission:"FORGE uses the camera to scan a pairing QR code from your Agent Server.",photosPermission:"FORGE can read a pairing QR code from a photo you choose."}]:p);write(ap,JSON.stringify(app,null,2));png(path.join(mobile,"assets/forge-icon.png"));
 const pkgp=path.join(mobile,"package.json");const pkg=JSON.parse(read(pkgp));pkg.description="FORGE native mobile client for AI agents and automations.";write(pkgp,JSON.stringify(pkg,null,2));write(path.join(mobile,"assets/branding/openhands-logo.svg"),logo);
+
+for (const [relative, pairs] of [
+  ["apps/mobile-upstream/src/screens/ConnectScreen.tsx", [
+    ["OpenHands Mobile", "FORGE"],
+    ["your OpenHands laptop", "your Agent Server"],
+    ["Photograph the pairing QR from Agent Canvas Settings → Mobile.", "Scan the pairing QR from FORGE web Settings → Mobile."]
+  ]],
+  ["apps/mobile-upstream/src/screens/ConversationListScreen.tsx", [
+    ["Could not load conversations. Is OpenHands still running?", "Could not load conversations. Is your Agent Server still running?"],
+    ["<Text style={styles.wordmark}>OpenHands</Text>", "<Text style={styles.wordmark}>FORGE</Text>"]
+  ]]
+]) {
+  const file = path.join(root, relative);
+  let content = read(file);
+  for (const [from, to] of pairs) content = content.replaceAll(from, to);
+  write(file, content);
+}
+
 console.log("FORGE identity applied; upstream licenses and attribution are preserved.");
