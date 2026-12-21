@@ -1,0 +1,102 @@
+name: FORGE CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Agent Canvas web checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: upstream/agent-canvas/package-lock.json
+      - name: Install dependencies
+        working-directory: upstream/agent-canvas
+        run: npm ci
+      - name: Lint and type-check
+        working-directory: upstream/agent-canvas
+        run: npm run lint
+      - name: Unit tests
+        working-directory: upstream/agent-canvas
+        run: npm test
+      - name: Production build
+        working-directory: upstream/agent-canvas
+        run: npm run build
+
+  mobile:
+    name: Mobile type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile-upstream/package-lock.json
+      - name: Install dependencies
+        working-directory: apps/mobile-upstream
+        run: npm ci
+      - name: Type-check
+        working-directory: apps/mobile-upstream
+        run: npm run typecheck
+
+  agent-sdk:
+    name: Agent SDK tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          working-directory: upstream/software-agent-sdk
+      - name: Install SDK and test dependencies
+        working-directory: upstream/software-agent-sdk
+        run: uv sync --group dev
+      - name: Run SDK tests
+        working-directory: upstream/software-agent-sdk
+        run: uv run pytest
+
+  automation:
+    name: Automation tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          working-directory: upstream/automation
+      - name: Install automation and test dependencies
+        working-directory: upstream/automation
+        run: uv sync --group dev
+      - name: Run automation tests
+        working-directory: upstream/automation
+        run: uv run pytest
