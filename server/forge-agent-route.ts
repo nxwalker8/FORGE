@@ -95,6 +95,11 @@ export async function loader({ request }: { request: Request }) {
     ok: true,
     service: "FORGE Agent Provisioner",
     agentServerVersion: AGENT_SERVER_VERSION,
+    sandboxProvisioningReady: Boolean(
+      process.env.VERCEL_OIDC_TOKEN &&
+      process.env.FORGE_ENCRYPTION_KEY &&
+      process.env.NEON_AUTH_BASE_URL
+    ),
   });
 }
 
